@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>My Pill Cycle</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Pill Cycle">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#f9e0ed">
+<link id="apple-touch-icon" rel="apple-touch-icon">
+<style>
+:root {
+  --pink: #e8769c;
+  --pink-light: #fce8f0;
+  --pink-mid: #f9c8dd;
+  --lav: #9b7ed4;
+  --lav-light: #ede8f9;
+  --lav-mid: #c9b8f0;
+  --blue: #5a9fd4;
+  --blue-light: #dceeff;
+  --red: #e85a7a;
+  --green: #5cb87a;
+  --white: #fff;
+  --bg: #fdf4f8;
+  --text: #3a2a3a;
+  --sub: #8a7a8a;
+  --light: #b8a8b8;
+  --radius: 20px;
+  --radius-sm: 12px;
+  --shadow: 0 4px 24px rgba(155,126,212,0.13);
+  --shadow-sm: 0 2px 16px rgba(155,126,212,0.10);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+body {
+  font-family: -apple-system, 'Hiragino Sans', sans-serif;
+  background: linear-gradient(160deg, #fdf4f8 0%, #f4f0fd 50%, #fdf4f8 100%);
+  min-height: 100vh;
+  color: var(--text);
+  padding-bottom: calc(40px + env(safe-area-inset-bottom, 0px));
+}
+
+/* HEADER */
+.header {
+background: linear-gradient(135deg, #f9e0ed, #ede0f9);
+padding: calc(28px + env(safe-area-inset-top, 0px)) 20px 20px;
+text-align: center;
+position: relative;
+overflow: hidden;
+}
+.header::before {
+content: ‘’;
+position: absolute;
+top: -30px; right: -30px;
+width: 120px; height: 120px;
+background: radial-gradient(circle, rgba(232,118,156,0.2), transparent 70%);
+border-radius: 50%;
+}
+.header-sub { font-size: 11px; letter-spacing: 4px; color: var(–pink); opacity: 0.8; margin-bottom: 4px; text-transform: uppercase; }
+.header-title { font-size: 28px; font-weight: 300; letter-spacing: 2px; color: var(–text); }
+.header-title em { color: var(–lav); font-style: italic; }
+.header-date { margin-top: 8px; font-size: 13px; color: var(–sub); }
+
+/* PWA BANNER */
+.pwa-banner {
+display: none;
+background: linear-gradient(90deg, #f0e8fc, #fce8f4);
+border-bottom: 1px solid rgba(155,126,212,0.15);
+padding: 10px 36px 10px 16px;
+text-align: center;
+font-size: 12px;
+color: var(–lav);
+font-weight: 500;
+cursor: pointer;
+position: relative;
+}
+.pwa-banner.show { display: block; }
+.pwa-banner-x { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); font-size: 18px; color: var(–light); }
+
+/* MAIN */
+.main { padding: 20px 16px; max-width: 480px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+
+/* PERIOD ALERT */
+.period-alert {
+display: none;
+background: linear-gradient(135deg, #fff0f3, #fdedf0);
+border: 1.5px solid #f5c0cc;
+border-radius: var(–radius);
+padding: 14px 18px;
+font-size: 13px;
+color: var(–red);
+font-weight: 500;
+text-align: center;
+box-shadow: var(–shadow-sm);
+}
+.period-alert.show { display: block; }
+
+/* STATUS CARD */
+.status-card {
+border-radius: var(–radius);
+padding: 22px 24px;
+box-shadow: var(–shadow);
+position: relative;
+overflow: hidden;
+}
+.status-card.pill { background: linear-gradient(135deg, #dceeff, #e8f4ff 60%, #f0eaff); border: 1.5px solid #c0daf5; }
+.status-card.break { background: linear-gradient(135deg, #ffe0ec, #ffeef5 60%, #f0eaff); border: 1.5px solid #f5c0d5; }
+.status-badge {
+display: inline-flex; align-items: center; gap: 6px;
+font-size: 11px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase;
+padding: 5px 14px; border-radius: 99px; margin-bottom: 12px;
+}
+.pill .status-badge { background: var(–blue); color: white; }
+.break .status-badge { background: var(–pink); color: white; }
+.status-main { font-size: 20px; font-weight: 700; margin-bottom: 4px; }
+.pill .status-main { color: var(–blue); }
+.break .status-main { color: var(–pink); }
+.status-sub { font-size: 13px; color: var(–sub); line-height: 1.6; }
+.status-count { position: absolute; top: 18px; right: 22px; text-align: right; }
+.count-num { font-size: 44px; font-weight: 300; line-height: 1; }
+.pill .count-num { color: var(–blue); }
+.break .count-num { color: var(–pink); }
+.count-label { font-size: 10px; color: var(–sub); letter-spacing: 1px; }
+
+/* CARD */
+.card { background: var(–white); border-radius: var(–radius); padding: 20px; box-shadow: var(–shadow-sm); border: 1.5px solid rgba(155,126,212,0.08); }
+.card-title { font-size: 11px; font-weight: 700; letter-spacing: 2.5px; text-transform: uppercase; color: var(–lav); margin-bottom: 14px; }
+
+/* SCHEDULE */
+.schedule-list { display: flex; flex-direction: column; gap: 10px; }
+.sch-item { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: var(–radius-sm); border-left: 3px solid var(–lav-mid); background: linear-gradient(90deg, #faf4fd, #f4f0fd); }
+.sch-item.pink { border-left-color: var(–pink-mid); background: linear-gradient(90deg, #fff4f8, #fdf0f4); }
+.sch-item.red { border-left-color: var(–red); background: linear-gradient(90deg, #fff0f3, #fdedf0); }
+.sch-icon { font-size: 18px; }
+.sch-body { flex: 1; }
+.sch-label { font-size: 11px; color: var(–sub); margin-bottom: 2px; }
+.sch-date { font-size: 15px; font-weight: 700; }
+.sch-days { font-size: 11px; color: var(–lav); font-weight: 500; white-space: nowrap; }
+
+/* CALENDAR */
+.cal-nav { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+.cal-nav button { background: var(–lav-light); border: none; border-radius: 50%; width: 32px; height: 32px; cursor: pointer; font-size: 16px; color: var(–lav); display: flex; align-items: center; justify-content: center; }
+.cal-nav button:active { background: var(–lav-mid); }
+.cal-month { font-size: 15px; font-weight: 700; }
+.cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.cal-header { text-align: center; font-size: 10px; font-weight: 700; color: var(–light); padding: 4px 0; }
+.cal-header.sun { color: var(–red); }
+.cal-header.sat { color: var(–blue); }
+.cal-day { aspect-ratio: 1; display: flex; align-items: center; justify-content: center; border-radius: 50%; font-size: 12px; font-weight: 500; position: relative; }
+.cal-day.today { box-shadow: 0 0 0 2px var(–lav); font-weight: 700; }
+.cal-day.pill-day { background: linear-gradient(135deg, #c8e4f8, #a8c8f0); color: #2a6090; font-weight: 600; }
+.cal-day.break-day { background: linear-gradient(135deg, #ffd0e4, #f9b8d4); color: #c0406a; font-weight: 600; }
+.cal-day.period-day { background: var(–red); color: white; font-weight: 700; box-shadow: 0 2px 8px rgba(232,90,122,0.4); }
+.cal-day.today::after { content: ‘’; position: absolute; bottom: 2px; left: 50%; transform: translateX(-50%); width: 4px; height: 4px; background: var(–lav); border-radius: 50%; }
+.cal-day.period-day.today::after { background: white; }
+.legend { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 14px; justify-content: center; }
+.legend-item { display: flex; align-items: center; gap: 5px; font-size: 10px; color: var(–sub); }
+.legend-dot { width: 12px; height: 12px; border-radius: 50%; }
+.legend-dot.p { background: linear-gradient(135deg, #c8e4f8, #a8c8f0); }
+.legend-dot.b { background: linear-gradient(135deg, #ffd0e4, #f9b8d4); }
+.legend-dot.r { background: var(–red); }
+
+/* ACTIONS */
+.action-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.action-btn { border: none; border-radius: var(–radius-sm); padding: 16px 12px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 6px; font-family: inherit; font-size: 12px; font-weight: 700; transition: transform 0.15s; letter-spacing: 0.5px; }
+.action-btn:active { transform: scale(0.95); }
+.action-btn .bi { font-size: 22px; }
+.action-btn.pill-check { background: linear-gradient(135deg, #a8d4f5, #7ab8e8); color: white; box-shadow: 0 4px 16px rgba(90,159,212,0.35); grid-column: span 2; flex-direction: row; justify-content: center; gap: 10px; padding: 18px; font-size: 14px; }
+.action-btn.pill-check.done { background: linear-gradient(135deg, #b0e0b0, #5cb87a); box-shadow: 0 4px 16px rgba(80,180,80,0.35); }
+.action-btn.bleed { background: linear-gradient(135deg, #ffc0d4, #f090b4); color: white; box-shadow: 0 4px 16px rgba(232,118,156,0.3); }
+.action-btn.spot { background: linear-gradient(135deg, #ffd4a0, #ffb870); color: white; box-shadow: 0 4px 16px rgba(255,160,80,0.3); }
+.action-btn.memo-btn { background: linear-gradient(135deg, #e0d0f8, #c8b0f0); color: white; box-shadow: 0 4px 16px rgba(155,126,212,0.3); grid-column: span 2; flex-direction: row; justify-content: center; gap: 8px; font-size: 13px; }
+
+/* CONDITION */
+.cond-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.cond-btn { border: 2px solid transparent; border-radius: var(–radius-sm); padding: 12px 6px; cursor: pointer; font-family: inherit; font-size: 12px; font-weight: 700; text-align: center; background: #f8f4fd; color: var(–sub); transition: all 0.15s; }
+.cond-btn:active { transform: scale(0.95); }
+.cond-btn.good.active { background: linear-gradient(135deg, #c8f0d0, #a0e0b8); color: #2a6040; border-color: #80c8a0; }
+.cond-btn.normal.active { background: linear-gradient(135deg, #c8e4f8, #a8c8f0); color: #2a5080; border-color: #80b0d8; }
+.cond-btn.bad.active { background: linear-gradient(135deg, #ffd0e4, #f9b8d4); color: #c0406a; border-color: #f090b4; }
+
+/* LOG */
+.log-list { display: flex; flex-direction: column; gap: 8px; max-height: 240px; overflow-y: auto; }
+.log-item { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; border-radius: var(–radius-sm); background: #faf8fd; font-size: 12px; border-left: 3px solid transparent; }
+.log-item.type-pill { border-left-color: var(–blue-light); }
+.log-item.type-bleed { border-left-color: var(–red); }
+.log-item.type-spot { border-left-color: #ffb870; }
+.log-item.type-memo { border-left-color: var(–lav); }
+.log-item.type-cond { border-left-color: var(–green); }
+.log-date { color: var(–sub); font-size: 11px; min-width: 48px; padding-top: 1px; }
+.log-text { color: var(–text); flex: 1; line-height: 1.5; }
+.log-icon { font-size: 14px; }
+.empty-log { text-align: center; color: var(–light); font-size: 12px; padding: 24px; }
+
+/* DATA MANAGEMENT */
+.data-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.data-btn { border: none; border-radius: var(–radius-sm); padding: 13px 10px; cursor: pointer; font-family: inherit; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 6px; transition: transform 0.15s; }
+.data-btn:active { transform: scale(0.95); }
+.data-btn.export { background: linear-gradient(135deg, #e0d0f8, #c8b0f0); color: white; }
+.data-btn.import { background: linear-gradient(135deg, #c8e4f8, #a8c8f0); color: white; }
+.data-btn.danger { background: linear-gradient(135deg, #ffd0d8, #ffb0bc); color: #c03050; grid-column: span 2; }
+
+/* MODAL */
+.modal-overlay { display: none; position: fixed; inset: 0; background: rgba(80,50,80,0.4); backdrop-filter: blur(4px); z-index: 100; align-items: flex-end; justify-content: center; }
+.modal-overlay.active { display: flex; }
+.modal { background: white; border-radius: 24px 24px 0 0; padding: 28px 24px calc(40px + env(safe-area-inset-bottom, 0px)); width: 100%; max-width: 480px; animation: slideUp 0.3s cubic-bezier(.22,1,.36,1); }
+@keyframes slideUp { from { transform: translateY(100%); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+.modal-title { font-size: 15px; font-weight: 700; color: var(–text); margin-bottom: 16px; }
+.modal textarea { width: 100%; border: 1.5px solid var(–lav-mid); border-radius: var(–radius-sm); padding: 12px 14px; font-family: inherit; font-size: 14px; color: var(–text); resize: none; height: 100px; outline: none; }
+.modal textarea:focus { border-color: var(–lav); }
+.modal-btns { display: flex; gap: 10px; margin-top: 14px; }
+.modal-btn { flex: 1; border: none; border-radius: var(–radius-sm); padding: 13px; font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer; transition: transform 0.15s; }
+.modal-btn:active { transform: scale(0.97); }
+.modal-btn.cancel { background: #f0eef5; color: var(–sub); }
+.modal-btn.confirm { background: linear-gradient(135deg, #c8b0f0, #9b7ed4); color: white; }
+.modal-btn.danger { background: linear-gradient(135deg, #ffc0cc, #ff8090); color: white; }
+
+/* SETTINGS */
+.settings-form label { display: block; font-size: 11px; font-weight: 700; color: var(–lav); letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 6px; margin-top: 14px; }
+.settings-form input { width: 100%; border: 1.5px solid var(–lav-mid); border-radius: var(–radius-sm); padding: 10px 14px; font-family: inherit; font-size: 14px; color: var(–text); outline: none; }
+.settings-form input:focus { border-color: var(–lav); }
+
+/* PWA GUIDE */
+.pwa-steps { margin-top: 12px; display: flex; flex-direction: column; gap: 12px; }
+.pwa-step { display: flex; align-items: flex-start; gap: 10px; font-size: 13px; line-height: 1.6; }
+.pwa-num { min-width: 24px; height: 24px; background: linear-gradient(135deg, #c8b0f0, #9b7ed4); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; flex-shrink: 0; margin-top: 1px; }
+.pwa-note { font-size: 11px; color: var(–sub); margin-top: 12px; background: #faf8fd; padding: 10px 12px; border-radius: var(–radius-sm); line-height: 1.7; }
+
+/* FOOTER */
+.footer { text-align: center; display: flex; justify-content: center; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+.footer-btn { font-size: 11px; color: var(–light); background: none; border: none; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; font-family: inherit; padding: 4px; }
+.footer-sep { color: var(–light); font-size: 11px; line-height: 2.2; }
+
+/* TOAST */
+.toast { position: fixed; bottom: calc(30px + env(safe-area-inset-bottom, 0px)); left: 50%; transform: translateX(-50%) translateY(80px); background: rgba(50,30,60,0.9); color: white; padding: 12px 22px; border-radius: 99px; font-size: 13px; font-weight: 500; backdrop-filter: blur(10px); transition: transform 0.3s cubic-bezier(.22,1,.36,1), opacity 0.3s; opacity: 0; z-index: 200; white-space: nowrap; pointer-events: none; }
+.toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+
+/* SCROLLBAR */
+.log-list::-webkit-scrollbar { width: 4px; }
+.log-list::-webkit-scrollbar-thumb { background: var(–lav-mid); border-radius: 99px; }
+</style>
+
+</head>
+<body>
+
+<!-- PWA BANNER -->
+
+<div class="pwa-banner" id="pwaBanner" onclick="openPWAGuide()">
+  📱 ホーム画面に追加してアプリとして使えます
+  <span class="pwa-banner-x" onclick="closePWABanner(event)">x</span>
+</div>
+
+<!-- HEADER -->
+
+<div class="header">
+  <div class="header-sub">women's health</div>
+  <div class="header-title">My Pill <em>Cycle</em></div>
+  <div class="header-date" id="headerDate"></div>
+</div>
+
+<div class="main">
+
+  <!-- PERIOD ALERT -->
+
+  <div class="period-alert" id="periodAlert"></div>
+
+  <!-- STATUS -->
+
+  <div class="status-card" id="statusCard">
+    <div class="status-badge" id="statusBadge"></div>
+    <div class="status-main" id="statusMain"></div>
+    <div class="status-sub" id="statusSub"></div>
+    <div class="status-count">
+      <div class="count-num" id="countNum"></div>
+      <div class="count-label" id="countLabel"></div>
+    </div>
+  </div>
+
+  <!-- SCHEDULE -->
+
+  <div class="card">
+    <div class="card-title">📅 次の予定</div>
+    <div class="schedule-list" id="scheduleList"></div>
+  </div>
+
+  <!-- CALENDAR -->
+
+  <div class="card">
+    <div class="cal-nav">
+      <button onclick="prevMonth()">&#8249;</button>
+      <div class="cal-month" id="calMonth"></div>
+      <button onclick="nextMonth()">&#8250;</button>
+    </div>
+    <div class="cal-grid" id="calGrid"></div>
+    <div class="legend">
+      <div class="legend-item"><div class="legend-dot p"></div>服薬日</div>
+      <div class="legend-item"><div class="legend-dot b"></div>休薬日</div>
+      <div class="legend-item"><div class="legend-dot r"></div>生理予定日</div>
+    </div>
+  </div>
+
+  <!-- ACTIONS -->
+
+  <div class="card">
+    <div class="card-title">✍️ 今日の記録</div>
+    <div class="action-grid">
+      <button class="action-btn pill-check" id="pillCheckBtn" onclick="checkPill()">
+        <span class="bi">💊</span>
+        <span id="pillCheckLabel">今日の服薬チェック</span>
+      </button>
+      <button class="action-btn bleed" onclick="recordBleed()">
+        <span class="bi">🩸</span><span>出血あり</span>
+      </button>
+      <button class="action-btn spot" onclick="recordSpot()">
+        <span class="bi">🔶</span><span>不正出血</span>
+      </button>
+      <button class="action-btn memo-btn" onclick="openMemo()">
+        <span class="bi">📝</span><span>メモ入力</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- CONDITION -->
+
+  <div class="card">
+    <div class="card-title">🌡️ 今日の体調</div>
+    <div class="cond-row">
+      <button class="cond-btn good" id="condGood" onclick="recordCond('good')">😊 良い</button>
+      <button class="cond-btn normal" id="condNormal" onclick="recordCond('normal')">😐 普通</button>
+      <button class="cond-btn bad" id="condBad" onclick="recordCond('bad')">😔 悪い</button>
+    </div>
+  </div>
+
+  <!-- LOG -->
+
+  <div class="card">
+    <div class="card-title">🗒️ 記録ログ</div>
+    <div class="log-list" id="logList"></div>
+  </div>
+
+  <!-- DATA MANAGEMENT -->
+
+  <div class="card">
+    <div class="card-title">💾 データ管理</div>
+    <div class="data-grid">
+      <button class="data-btn export" onclick="exportData()">📤 バックアップ</button>
+      <button class="data-btn import" onclick="document.getElementById('importFile').click()">📥 復元</button>
+      <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)">
+      <button class="data-btn danger" onclick="confirmDeleteAll()">🗑️ 全データを削除</button>
+    </div>
+  </div>
+
+  <div class="footer">
+    <button class="footer-btn" onclick="openSettings()">⚙️ 初期設定</button>
+    <span class="footer-sep">·</span>
+    <button class="footer-btn" onclick="openPWAGuide()">📱 ホーム画面に追加</button>
+  </div>
+
+</div>
+
+<!-- MEMO MODAL -->
+
+<div class="modal-overlay" id="memoModal" onclick="closeIfOutside(event,'memoModal')">
+  <div class="modal">
+    <div class="modal-title">📝 メモを入力</div>
+    <textarea id="memoText" placeholder="今日の体調や気になることを記録…"></textarea>
+    <div class="modal-btns">
+      <button class="modal-btn cancel" onclick="closeModal('memoModal')">キャンセル</button>
+      <button class="modal-btn confirm" onclick="saveMemo()">保存する</button>
+    </div>
+  </div>
+</div>
+
+<!-- SETTINGS MODAL -->
+
+<div class="modal-overlay" id="settingsModal" onclick="closeIfOutside(event,'settingsModal')">
+  <div class="modal">
+    <div class="modal-title">⚙️ 初期設定</div>
+    <div class="settings-form">
+      <label>最初の服薬開始日</label>
+      <input type="date" id="settingStart">
+      <label>服薬日数（42日 = 2シート連続）</label>
+      <input type="number" id="settingPill" min="1" max="84">
+      <label>休薬日数</label>
+      <input type="number" id="settingBreak" min="1" max="14">
+    </div>
+    <div class="modal-btns">
+      <button class="modal-btn cancel" onclick="closeModal('settingsModal')">キャンセル</button>
+      <button class="modal-btn confirm" onclick="saveSettings()">保存する</button>
+    </div>
+  </div>
+</div>
+
+<!-- DELETE CONFIRM MODAL -->
+
+<div class="modal-overlay" id="deleteModal" onclick="closeIfOutside(event,'deleteModal')">
+  <div class="modal">
+    <div class="modal-title">🗑️ 全データを削除</div>
+    <p style="font-size:13px;color:var(--sub);line-height:1.7;">記録ログ・服薬チェック・体調記録がすべて削除されます。<br>この操作は元に戻せません。本当に削除しますか？</p>
+    <div class="modal-btns">
+      <button class="modal-btn cancel" onclick="closeModal('deleteModal')">キャンセル</button>
+      <button class="modal-btn danger" onclick="deleteAllData()">削除する</button>
+    </div>
+  </div>
+</div>
+
+<!-- PWA GUIDE MODAL -->
+
+<div class="modal-overlay" id="pwaModal" onclick="closeIfOutside(event,'pwaModal')">
+  <div class="modal">
+    <div class="modal-title">📱 ホーム画面に追加する方法</div>
+    <div class="pwa-steps">
+      <div class="pwa-step"><div class="pwa-num">1</div><div><strong>Safari</strong> でこのページを開く<br><span style="font-size:11px;color:var(--sub)">※ Chrome・LINEブラウザでは不可</span></div></div>
+      <div class="pwa-step"><div class="pwa-num">2</div><div>画面下の <strong>共有ボタン（↑）</strong> をタップ</div></div>
+      <div class="pwa-step"><div class="pwa-num">3</div><div><strong>「ホーム画面に追加」</strong> を選ぶ</div></div>
+      <div class="pwa-step"><div class="pwa-num">4</div><div>名前を確認して <strong>「追加」</strong> をタップ</div></div>
+      <div class="pwa-step"><div class="pwa-num">5</div><div>ホーム画面に 💊 アイコンが出たら完成🎉</div></div>
+    </div>
+    <div class="pwa-note">💾 データはSafariのlocalStorageに保存されます。Safariのデータを消去すると記録も消えます。定期的にバックアップ出力をおすすめします。</div>
+    <div class="modal-btns">
+      <button class="modal-btn confirm" onclick="closeModal('pwaModal')">わかった！</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ===== CONFIG =====
+const DEFAULTS = { startDate: '2026-04-26', pillDays: 42, breakDays: 4 };
+let cfg = {};
+let calYear, calMonth;
+
+function loadConfig() {
+  try {
+    const s = localStorage.getItem('mpc_config');
+    cfg = s ? JSON.parse(s) : { ...DEFAULTS };
+    if (cfg.startDate === '2026-06-19') cfg = { ...DEFAULTS };
+  } catch(e) { cfg = { ...DEFAULTS }; }
+  localStorage.setItem('mpc_config', JSON.stringify(cfg));
+}
+function saveConfig() { localStorage.setItem('mpc_config', JSON.stringify(cfg)); }
+
+// ===== DATE UTILS =====
+function pd(s) { const [y,m,d]=s.split('-').map(Number); return new Date(y,m-1,d); }
+function fd(d) { return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
+function fdJP(d) { const w=['日','月','火','水','木','金','土']; return `${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日（${w[d.getDay()]}）`; }
+function fdS(d) { return `${d.getMonth()+1}月${d.getDate()}日`; }
+function addD(d,n) { const r=new Date(d); r.setDate(r.getDate()+n); return r; }
+function diffD(a,b) { return Math.round((b-a)/86400000); }
+function today() { const n=new Date(); return new Date(n.getFullYear(),n.getMonth(),n.getDate()); }
+function todayStr() { return fd(today()); }
+
+// ===== CYCLE =====
+function cycleInfo(dateStr) {
+  const start = pd(cfg.startDate);
+  const target = pd(dateStr);
+  const diff = diffD(start, target);
+  if (diff < 0) return { phase: 'before' };
+  const len = cfg.pillDays + cfg.breakDays;
+  const pos = diff % len;
+  if (pos < cfg.pillDays) return { phase: 'pill', day: pos + 1 };
+  const bd = pos - cfg.pillDays + 1;
+  return { phase: 'break', day: bd, isPeriod: bd === 2 };
+}
+
+function nextPhases() {
+  const td = today();
+  const diff = diffD(pd(cfg.startDate), td);
+  const len = cfg.pillDays + cfg.breakDays;
+  const pos = diff < 0 ? 0 : diff % len;
+  let nb, np, ns;
+  if (diff < 0 || pos < cfg.pillDays) {
+    const rem = diff < 0 ? diffD(td, pd(cfg.startDate)) + cfg.pillDays : cfg.pillDays - pos;
+    nb = addD(td, rem);
+    np = addD(nb, 1);
+    ns = addD(nb, cfg.breakDays);
+  } else {
+    const bd = pos - cfg.pillDays + 1;
+    ns = addD(td, cfg.breakDays - bd);
+    nb = addD(ns, cfg.pillDays);
+    np = addD(nb, 1);
+  }
+  return { nb, np, ns };
+}
+
+// ===== RENDER STATUS =====
+function renderStatus() {
+  const info = cycleInfo(todayStr());
+  const card = document.getElementById('statusCard');
+  card.className = 'status-card';
+  const badge = document.getElementById('statusBadge');
+  const main = document.getElementById('statusMain');
+  const sub = document.getElementById('statusSub');
+  const num = document.getElementById('countNum');
+  const lbl = document.getElementById('countLabel');
+
+  if (info.phase === 'before') {
+    card.classList.add('break');
+    badge.textContent = '服薬前';
+    const d = diffD(today(), pd(cfg.startDate));
+    main.textContent = '服薬開始まであと少し';
+    sub.textContent = `${fdS(pd(cfg.startDate))} から開始予定`;
+    num.textContent = d;
+    lbl.textContent = 'days later';
+  } else if (info.phase === 'pill') {
+    card.classList.add('pill');
+    badge.innerHTML = '💊 服薬期間';
+    main.textContent = `第 ${info.day} 日目`;
+    sub.textContent = 'マーベロン21を忘れずに飲みましょう';
+    num.textContent = info.day;
+    lbl.textContent = `/ ${cfg.pillDays} days`;
+  } else {
+    card.classList.add('break');
+    badge.innerHTML = '🌸 休薬期間';
+    main.textContent = `休薬 ${info.day} 日目`;
+    sub.textContent = info.isPeriod ? '生理予定日です。体を休めましょう 🌹' : '次の服薬まで体を休めましょう';
+    num.textContent = info.day;
+    lbl.textContent = `/ ${cfg.breakDays} days`;
+  }
+}
+
+// ===== PERIOD ALERT =====
+function renderPeriodAlert() {
+  const { np } = nextPhases();
+  const days = diffD(today(), np);
+  const el = document.getElementById('periodAlert');
+  if (days <= 3 && days >= 0) {
+    el.textContent = days === 0 ? '🌹 今日が生理予定日です。無理しないでね。' : `🌹 生理予定日まであと ${days} 日です。`;
+    el.classList.add('show');
+  } else {
+    el.classList.remove('show');
+  }
+}
+
+// ===== RENDER SCHEDULE =====
+function renderSchedule() {
+  const { nb, np, ns } = nextPhases();
+  const td = today();
+  const w = ['日','月','火','水','木','金','土'];
+  const items = [
+    { icon: '🌸', label: '次回休薬開始日', date: nb, cls: 'pink' },
+    { icon: '🩸', label: '次回生理予定日', date: np, cls: 'red' },
+    { icon: '💊', label: '次回服薬再開日', date: ns, cls: '' }
+  ];
+  document.getElementById('scheduleList').innerHTML = items.map(it => {
+    const d = diffD(td, it.date);
+    const ds = d === 0 ? '今日' : d === 1 ? '明日' : `あと ${d} 日`;
+    return `<div class="sch-item ${it.cls}">
+      <div class="sch-icon">${it.icon}</div>
+      <div class="sch-body">
+        <div class="sch-label">${it.label}</div>
+        <div class="sch-date">${fdS(it.date)}（${w[it.date.getDay()]}）</div>
+      </div>
+      <div class="sch-days">${ds}</div>
+    </div>`;
+  }).join('');
+}
+
+// ===== CALENDAR =====
+function renderCalendar() {
+  document.getElementById('calMonth').textContent = `${calYear}年 ${calMonth+1}月`;
+  const w = ['日','月','火','水','木','金','土'];
+  const wc = ['sun','','','','','','sat'];
+  let html = w.map((h,i) => `<div class="cal-header ${wc[i]}">${h}</div>`).join('');
+  const first = new Date(calYear, calMonth, 1);
+  const last = new Date(calYear, calMonth+1, 0);
+  const td = todayStr();
+  for (let i = 0; i < first.getDay(); i++) html += `<div class="cal-day"></div>`;
+  for (let d = 1; d <= last.getDate(); d++) {
+    const ds = fd(new Date(calYear, calMonth, d));
+    const info = cycleInfo(ds);
+    let cls = 'cal-day';
+    if (info.phase === 'pill') cls += ' pill-day';
+    else if (info.phase === 'break') cls += info.isPeriod ? ' period-day' : ' break-day';
+    if (ds === td) cls += ' today';
+    html += `<div class="${cls}">${d}</div>`;
+  }
+  document.getElementById('calGrid').innerHTML = html;
+}
+function prevMonth() { if (--calMonth < 0) { calMonth=11; calYear--; } renderCalendar(); }
+function nextMonth() { if (++calMonth > 11) { calMonth=0; calYear++; } renderCalendar(); }
+
+// ===== PILL CHECK =====
+function checkPill() {
+  const td = todayStr();
+  const key = 'mpc_pill_' + td;
+  if (localStorage.getItem(key)) { showToast('今日はすでに服薬チェック済みです ✓'); return; }
+  localStorage.setItem(key, '1');
+  addLog({ type:'pill', date:td, text:'服薬チェック' });
+  document.getElementById('pillCheckBtn').classList.add('done');
+  document.getElementById('pillCheckLabel').textContent = '服薬チェック済み ✓';
+  showToast('💊 服薬を記録しました！');
+}
+function updatePillCheckUI() {
+  if (localStorage.getItem('mpc_pill_' + todayStr())) {
+    document.getElementById('pillCheckBtn').classList.add('done');
+    document.getElementById('pillCheckLabel').textContent = '服薬チェック済み ✓';
+  }
+}
+
+// ===== CONDITION =====
+function recordCond(type) {
+  const td = todayStr();
+  const key = 'mpc_cond_' + td;
+  const prev = localStorage.getItem(key);
+  const map = { good: '😊 体調：良い', normal: '😐 体調：普通', bad: '😔 体調：悪い' };
+  localStorage.setItem(key, type);
+  updateCondUI(type);
+  if (prev) {
+    const logs = getLogs();
+    const idx = logs.findIndex(l => l.type === 'cond' && l.date === td);
+    if (idx >= 0) { logs[idx].text = map[type]; localStorage.setItem('mpc_logs', JSON.stringify(logs)); renderLog(); }
+    else { addLog({ type:'cond', date:td, text:map[type] }); }
+  } else {
+    addLog({ type:'cond', date:td, text:map[type] });
+  }
+  showToast(`${map[type]} を記録しました`);
+}
+function updateCondUI(type) {
+  ['good','normal','bad'].forEach(t => {
+    document.getElementById('cond' + t.charAt(0).toUpperCase() + t.slice(1)).classList.toggle('active', t === type);
+  });
+}
+function loadCondUI() {
+  const t = localStorage.getItem('mpc_cond_' + todayStr());
+  if (t) updateCondUI(t);
+}
+
+// ===== RECORD =====
+function recordBleed() { addLog({ type:'bleed', date:todayStr(), text:'出血あり' }); showToast('🩸 出血を記録しました'); }
+function recordSpot() { addLog({ type:'spot', date:todayStr(), text:'不正出血' }); showToast('🔶 不正出血を記録しました'); }
+
+// ===== MEMO =====
+function openMemo() { document.getElementById('memoText').value=''; document.getElementById('memoModal').classList.add('active'); }
+function saveMemo() {
+  const text = document.getElementById('memoText').value.trim();
+  if (!text) { closeModal('memoModal'); return; }
+  addLog({ type:'memo', date:todayStr(), text });
+  closeModal('memoModal');
+  showToast('📝 メモを保存しました');
+}
+
+// ===== LOG =====
+function addLog(entry) {
+  let logs = getLogs();
+  logs.unshift(entry);
+  if (logs.length > 200) logs = logs.slice(0, 200);
+  localStorage.setItem('mpc_logs', JSON.stringify(logs));
+  renderLog();
+}
+function getLogs() { try { return JSON.parse(localStorage.getItem('mpc_logs') || '[]'); } catch(e) { return []; } }
+function renderLog() {
+  const logs = getLogs();
+  const el = document.getElementById('logList');
+  if (!logs.length) { el.innerHTML = '<div class="empty-log">まだ記録はありません 🌸</div>'; return; }
+  const icons = { pill:'💊', bleed:'🩸', spot:'🔶', memo:'📝', cond:'🌡️' };
+  el.innerHTML = logs.slice(0,30).map(l => {
+    const d = pd(l.date);
+    return `<div class="log-item type-${l.type}">
+      <span class="log-icon">${icons[l.type]||'📌'}</span>
+      <span class="log-date">${d.getMonth()+1}/${d.getDate()}</span>
+      <span class="log-text">${l.text}</span>
+    </div>`;
+  }).join('');
+}
+
+// ===== SETTINGS =====
+function openSettings() {
+  document.getElementById('settingStart').value = cfg.startDate;
+  document.getElementById('settingPill').value = cfg.pillDays;
+  document.getElementById('settingBreak').value = cfg.breakDays;
+  document.getElementById('settingsModal').classList.add('active');
+}
+function saveSettings() {
+  const s = document.getElementById('settingStart').value;
+  const p = parseInt(document.getElementById('settingPill').value);
+  const b = parseInt(document.getElementById('settingBreak').value);
+  if (!s || isNaN(p) || isNaN(b) || p<1 || b<1) { showToast('⚠️ 正しい値を入力してください'); return; }
+  cfg = { startDate:s, pillDays:p, breakDays:b };
+  saveConfig(); closeModal('settingsModal'); init();
+  showToast('⚙️ 設定を保存しました');
+}
+
+// ===== DATA MANAGEMENT =====
+function exportData() {
+  const data = {
+    version: '1.0',
+    exportDate: todayStr(),
+    config: cfg,
+    logs: getLogs(),
+    pillChecks: {},
+    condRecords: {}
+  };
+  // pill checks & cond
+  for (let i = 0; i < localStorage.length; i++) {
+    const key = localStorage.key(i);
+    if (key.startsWith('mpc_pill_')) data.pillChecks[key] = localStorage.getItem(key);
+    if (key.startsWith('mpc_cond_')) data.condRecords[key] = localStorage.getItem(key);
+  }
+  const json = JSON.stringify(data, null, 2);
+  const blob = new Blob([json], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `pill-cycle-backup-${todayStr()}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('📤 バックアップを出力しました');
+}
+
+function importData(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    try {
+      const data = JSON.parse(e.target.result);
+      if (data.config) { cfg = data.config; saveConfig(); }
+      if (data.logs) localStorage.setItem('mpc_logs', JSON.stringify(data.logs));
+      if (data.pillChecks) Object.entries(data.pillChecks).forEach(([k,v]) => localStorage.setItem(k,v));
+      if (data.condRecords) Object.entries(data.condRecords).forEach(([k,v]) => localStorage.setItem(k,v));
+      init();
+      showToast('📥 データを復元しました');
+    } catch(err) {
+      showToast('⚠️ ファイルを読み込めませんでした');
+    }
+  };
+  reader.readAsText(file);
+  event.target.value = '';
+}
+
+function confirmDeleteAll() { document.getElementById('deleteModal').classList.add('active'); }
+function deleteAllData() {
+  const keys = [];
+  for (let i = 0; i < localStorage.length; i++) {
+    const k = localStorage.key(i);
+    if (k.startsWith('mpc_')) keys.push(k);
+  }
+  keys.forEach(k => localStorage.removeItem(k));
+  closeModal('deleteModal');
+  loadConfig();
+  init();
+  showToast('🗑️ データを削除しました');
+}
+
+// ===== MODAL =====
+function closeModal(id) { document.getElementById(id).classList.remove('active'); }
+function closeIfOutside(e, id) { if (e.target === e.currentTarget) closeModal(id); }
+
+// ===== PWA =====
+function openPWAGuide() { document.getElementById('pwaModal').classList.add('active'); }
+function closePWABanner(e) {
+  e.stopPropagation();
+  document.getElementById('pwaBanner').classList.remove('show');
+  localStorage.setItem('mpc_pwa_closed', '1');
+}
+function checkPWABanner() {
+  const standalone = window.navigator.standalone === true;
+  const closed = localStorage.getItem('mpc_pwa_closed');
+  const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  const isSafari = /safari/i.test(navigator.userAgent) && !/chrome|crios|fxios|line/i.test(navigator.userAgent);
+  if (isIOS && isSafari && !standalone && !closed) document.getElementById('pwaBanner').classList.add('show');
+}
+
+// ===== ICON =====
+function generateIcon() {
+  try {
+    const c = document.createElement('canvas'); c.width = c.height = 180;
+    const ctx = c.getContext('2d');
+    const g = ctx.createLinearGradient(0,0,180,180);
+    g.addColorStop(0,'#f9e0ed'); g.addColorStop(1,'#ede0f9');
+    const r = 40;
+    ctx.beginPath();
+    ctx.moveTo(r,0); ctx.lineTo(180-r,0); ctx.quadraticCurveTo(180,0,180,r);
+    ctx.lineTo(180,180-r); ctx.quadraticCurveTo(180,180,180-r,180);
+    ctx.lineTo(r,180); ctx.quadraticCurveTo(0,180,0,180-r);
+    ctx.lineTo(0,r); ctx.quadraticCurveTo(0,0,r,0); ctx.closePath();
+    ctx.fillStyle = g; ctx.fill();
+    ctx.font = '90px serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('💊', 90, 95);
+    document.getElementById('apple-touch-icon').href = c.toDataURL('image/png');
+  } catch(e) {}
+}
+
+// ===== TOAST =====
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// ===== INIT =====
+function init() {
+  const td = today();
+  calYear = td.getFullYear();
+  calMonth = td.getMonth();
+  document.getElementById('headerDate').textContent = fdJP(td);
+  renderStatus();
+  renderPeriodAlert();
+  renderSchedule();
+  renderCalendar();
+  renderLog();
+  updatePillCheckUI();
+  loadCondUI();
+}
+
+loadConfig();
+init();
+generateIcon();
+checkPWABanner();
+</script>
+
+</body>
+</html>
